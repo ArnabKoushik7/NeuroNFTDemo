@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroNFT - AI-Powered NFT Trading Platform (Demo)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif}
+        :root{--primary:#7c3aed;--primary-light:#a78bfa;--secondary:#10b981;--dark:#1f2937;--darker:#111827;--light:#f9fafb;--gray:#6b7280;--accent:#f59e0b}
+        body{background-color:var(--darker);color:var(--light);line-height:1.6}
+        .container{width:100%;max-width:1400px;margin:0 auto;padding:0 20px}
+        header{background-color:rgba(17,24,39,0.9);backdrop-filter:blur(10px);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.1)}
+        .header-content{display:flex;justify-content:space-between;align-items:center;padding:15px 0}
+        .logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;color:var(--light)}
+        .logo i{color:var(--primary)}
+        .logo span{background:linear-gradient(90deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        nav ul{display:flex;list-style:none;gap:30px}
+        nav a{color:var(--light);text-decoration:none;font-weight:500;transition:color 0.3s;position:relative}
+        nav a:hover{color:var(--primary-light)}
+        nav a.active::after{content:'';position:absolute;bottom:-5px;left:0;width:100%;height:2px;background:var(--primary)}
+        .header-actions{display:flex;gap:15px;align-items:center}
+        .search-box{display:flex;align-items:center;background:rgba(255,255,255,0.1);border-radius:8px;padding:8px 15px;gap:10px}
+        .search-box input{background:transparent;border:none;color:var(--light);width:200px;outline:none}
+        .search-box input::placeholder{color:var(--gray)}
+        .btn{padding:10px 20px;border-radius:8px;border:none;font-weight:600;cursor:pointer;transition:all 0.3s}
+        .btn-primary{background:var(--primary);color:var(--light)}
+        .btn-primary:hover{background:var(--primary-light);transform:translateY(-2px)}
+        .btn-outline{background:transparent;color:var(--light);border:1px solid var(--primary)}
+        .btn-outline:hover{background:rgba(124,58,237,0.1)}
+        .wallet-connect{display:flex;align-items:center;gap:10px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.12);color:var(--secondary);padding:8px 12px;border-radius:8px;font-weight:600}
+        .hero{padding:80px 0;background:linear-gradient(135deg,var(--darker) 0%,rgba(31,41,55,0.9) 100%);position:relative;overflow:hidden}
+        .hero-content{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
+        .hero-text h1{font-size:3.5rem;line-height:1.2;margin-bottom:20px;background:linear-gradient(90deg,var(--light) 0%,var(--primary-light) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .hero-text p{font-size:1.2rem;color:var(--gray);margin-bottom:30px}
+        .hero-stats{display:flex;gap:30px;margin-top:40px}
+        .stat{display:flex;flex-direction:column}
+        .stat-value{font-size:2rem;font-weight:700;color:var(--light)}
+        .stat-label{font-size:0.9rem;color:var(--gray)}
+        .hero-image{position:relative;display:flex;justify-content:center}
+        .nft-card{width:300px;background:rgba(255,255,255,0.05);border-radius:16px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.3);transition:transform 0.3s}
+        .nft-card:hover{transform:translateY(-10px)}
+        .nft-image{width:100%;height:300px;background:linear-gradient(45deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:5rem;color:white}
+        .nft-info{padding:20px}
+        .nft-title{font-size:1.2rem;font-weight:600;margin-bottom:10px}
+        .nft-creator{display:flex;align-items:center;gap:10px;margin-bottom:15px;color:var(--gray)}
+        .creator-avatar{width:30px;height:30px;border-radius:50%;background:var(--primary)}
+        .nft-price{display:flex;justify-content:space-between;align-items:center}
+        .price{display:flex;flex-direction:column}
+        .price-label{font-size:0.8rem;color:var(--gray)}
+        .price-value{font-size:1.2rem;font-weight:700;color:var(--light)}
+        .section{padding:80px 0}
+        .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:50px}
+        .section-title{font-size:2.5rem;position:relative;display:inline-block}
+        .section-title::after{content:'';position:absolute;bottom:-10px;left:0;width:60px;height:4px;background:var(--primary);border-radius:2px}
+        .filters{display:flex;gap:15px}
+        .filter-btn{padding:8px 20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;color:var(--light);cursor:pointer;transition:all 0.3s}
+        .filter-btn.active{background:var(--primary);border-color:var(--primary)}
+        .filter-btn:hover:not(.active){background:rgba(255,255,255,0.1)}
+        .nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:30px}
+        .ai-section{background:linear-gradient(135deg,rgba(31,41,55,0.8) 0%,rgba(17,24,39,0.9) 100%);border-radius:20px;padding:50px;margin:40px 0}
+        .ai-header{display:flex;align-items:center;gap:15px;margin-bottom:30px}
+        .ai-icon{width:50px;height:50px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+        .ai-title{font-size:2rem}
+        .ai-subtitle{color:var(--gray);margin-bottom:30px;max-width:600px}
+        .ai-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;margin-top:40px}
+        .ai-feature{background:rgba(255,255,255,0.05);padding:25px;border-radius:12px;transition:transform 0.3s}
+        .ai-feature:hover{transform:translateY(-5px)}
+        .ai-feature i{font-size:2rem;color:var(--primary);margin-bottom:15px}
+        .ai-feature h3{margin-bottom:10px}
+        .ai-feature p{color:var(--gray);font-size:0.9rem}
+        .mint-section{background:linear-gradient(135deg,rgba(124,58,237,0.1) 0%,rgba(16,185,129,0.1) 100%);border-radius:20px;padding:50px;margin:40px 0}
+        .mint-header{display:flex;align-items:center;gap:15px;margin-bottom:30px}
+        .mint-icon{width:50px;height:50px;background:var(--secondary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+        .mint-title{font-size:2rem}
+        .mint-form{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px}
+        .form-group{display:flex;flex-direction:column;gap:10px}
+        .form-group label{font-weight:600}
+        .form-group input,.form-group textarea,.form-group select{padding:12px 15px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--light);font-size:1rem}
+        .form-group textarea{min-height:120px;resize:vertical}
+        .form-group.full-width{grid-column:1/-1}
+        .file-upload{border:2px dashed rgba(255,255,255,0.2);border-radius:8px;padding:30px;text-align:center;cursor:pointer;transition:all 0.3s}
+        .file-upload:hover{border-color:var(--primary);background:rgba(124,58,237,0.05)}
+        .file-upload i{font-size:2rem;margin-bottom:10px;color:var(--primary)}
+        .file-upload p{color:var(--gray)}
+        .mint-preview{background:rgba(255,255,255,0.05);border-radius:12px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:15px}
+        .preview-image{width:200px;height:200px;background:linear-gradient(45deg,var(--primary),var(--secondary));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3rem;color:white}
+        .preview-title{font-size:1.2rem;font-weight:600}
+        .preview-description{color:var(--gray);text-align:center}
+        footer{background:var(--dark);padding:60px 0 30px}
+        .footer-content{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+        .footer-logo{font-size:1.5rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+        .footer-about{color:var(--gray);margin-bottom:20px}
+        .social-links{display:flex;gap:15px}
+        .social-link{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+        .social-link:hover{background:var(--primary);transform:translateY(-3px)}
+        .footer-heading{font-size:1.2rem;margin-bottom:25px;position:relative}
+        .footer-heading::after{content:'';position:absolute;bottom:-8px;left:0;width:30px;height:2px;background:var(--primary)}
+        .footer-links{list-style:none}
+        .footer-links li{margin-bottom:12px}
+        .footer-links a{color:var(--gray);text-decoration:none;transition:color 0.3s}
+        .footer-links a:hover{color:var(--primary-light)}
+        .copyright{text-align:center;padding-top:40px;color:var(--gray);font-size:0.9rem;border-top:1px solid rgba(255,255,255,0.1);margin-top:40px}
+        /* Modals */
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center}
+        .modal-content{background:var(--dark);border-radius:16px;padding:22px;width:90%;max-width:520px;box-shadow:0 20px 40px rgba(0,0,0,0.5)}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+        .modal-title{font-size:1.3rem;font-weight:600}
+        .close-modal{background:none;border:none;color:var(--light);font-size:1.4rem;cursor:pointer}
+        .modal-body{margin-bottom:12px}
+        .modal-footer{display:flex;justify-content:flex-end;gap:12px}
+        .input-inline{display:flex;gap:8px;align-items:center}
+        .input-inline input{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--light)}
+        @media (max-width:1024px){.hero-content{grid-template-columns:1fr;text-align:center}.hero-stats{justify-content:center}.mint-form{grid-template-columns:1fr}.footer-content{grid-template-columns:1fr 1fr}}
+        @media (max-width:768px){.header-content{flex-direction:column;gap:20px}nav ul{gap:15px}.search-box{width:100%}.hero-text h1{font-size:2.5rem}.section-header{flex-direction:column;align-items:flex-start;gap:20px}.filters{flex-wrap:wrap}.ai-section,.mint-section{padding:30px}.footer-content{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div style="display:flex;align-items:center;gap:20px">
+                    <div class="logo"><i class="fas fa-brain"></i> Neuro<span>NFT</span></div>
+                    <nav>
+                        <ul>
+                            <li><a href="#" class="active">Marketplace</a></li>
+                            <li><a href="#">AI Recommendations</a></li>
+                            <li><a href="#">Collections</a></li>
+                            <li><a href="#" id="mint-link">Create</a></li>
+                            <li><a href="#">Stats</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search NFTs...">
+                    </div>
+
+                    <!-- Signup button for presentation -->
+                    <button class="btn btn-outline" id="signup-btn">Sign Up</button>
+
+                    <button class="btn btn-outline" id="connect-wallet">Connect Wallet</button>
+
+                    <div class="wallet-connect" id="wallet-display">
+                        <i class="fas fa-wallet"></i>
+                        <span id="wallet-balance">0.45 ETH</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Discover, Collect & Trade Extraordinary NFTs with AI</h1>
+                    <p>NeuroNFT leverages advanced artificial intelligence to help you find hidden gems, predict market trends, and make smarter trading decisions.</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" id="explore-btn">Explore Marketplace</button>
+                        <button class="btn btn-outline" id="how-it-works">How It Works</button>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat"><div class="stat-value">125K+</div><div class="stat-label">Digital Assets</div></div>
+                        <div class="stat"><div class="stat-value">32K+</div><div class="stat-label">Artists</div></div>
+                        <div class="stat"><div class="stat-value">$98M+</div><div class="stat-label">Volume Traded</div></div>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <div class="nft-card">
+                        <div class="nft-image"><i class="fas fa-robot"></i></div>
+                        <div class="nft-info">
+                            <h3 class="nft-title">AI Genesis #042</h3>
+                            <div class="nft-creator"><div class="creator-avatar"></div><span>NeuroAI Studio</span></div>
+                            <div class="nft-price">
+                                <div class="price"><div class="price-label">Current Bid</div><div class="price-value">2.45 ETH</div></div>
+                                <button class="btn btn-primary" data-action="bid" data-id="ai-genesis-042">Place Bid</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured NFTs Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Trending Collections</h2>
+                <div class="filters">
+                    <button class="filter-btn active">All</button>
+                    <button class="filter-btn">Art</button>
+                    <button class="filter-btn">Photography</button>
+                    <button class="filter-btn">Virtual Worlds</button>
+                    <button class="filter-btn">Trading Cards</button>
+                </div>
+            </div>
+            <div class="nft-grid" id="marketplace-grid">
+                <!-- NFT 1 -->
+                <div class="nft-card">
+                    <div class="nft-image" style="background: linear-gradient(45deg, #8b5cf6, #ec4899);"><i class="fas fa-crown"></i></div>
+                    <div class="nft-info">
+                        <h3 class="nft-title">Digital Monarch #117</h3>
+                        <div class="nft-creator"><div class="creator-avatar"></div><span>CryptoKing</span></div>
+                        <div class="nft-price"><div class="price"><div class="price-label">Price</div><div class="price-value">1.25 ETH</div></div><button class="btn btn-primary" data-action="buy" data-id="digital-monarch-117">Buy Now</button></div>
+                    </div>
+                </div>
+                <!-- NFT 2 -->
+                <div class="nft-card">
+                    <div class="nft-image" style="background: linear-gradient(45deg, #10b981, #3b82f6);"><i class="fas fa-feather-alt"></i></div>
+                    <div class="nft-info">
+                        <h3 class="nft-title">Ethereal Wings #056</h3>
+                        <div class="nft-creator"><div class="creator-avatar"></div><span>DigitalDreams</span></div>
+                        <div class="nft-price"><div class="price"><div class="price-label">Price</div><div class="price-value">0.89 ETH</div></div><button class="btn btn-primary" data-action="buy" data-id="ethereal-wings-056">Buy Now</button></div>
+                    </div>
+                </div>
+                <!-- NFT 3 -->
+                <div class="nft-card">
+                    <div class="nft-image" style="background: linear-gradient(45deg, #f59e0b, #ef4444);"><i class="fas fa-dragon"></i></div>
+                    <div class="nft-info">
+                        <h3 class="nft-title">Crypto Dragon #512</h3>
+                        <div class="nft-creator"><div class="creator-avatar"></div><span>MythicArts</span></div>
+                        <div class="nft-price"><div class="price"><div class="price-label">Auction</div><div class="price-value">3.72 ETH</div></div><button class="btn btn-primary" data-action="bid" data-id="crypto-dragon-512">Place Bid</button></div>
+                    </div>
+                </div>
+                <!-- NFT 4 -->
+                <div class="nft-card">
+                    <div class="nft-image" style="background: linear-gradient(45deg, #06b6d4, #8b5cf6);"><i class="fas fa-atom"></i></div>
+                    <div class="nft-info">
+                        <h3 class="nft-title">Quantum Particles #204</h3>
+                        <div class="nft-creator"><div class="creator-avatar"></div><span>SciFiLabs</span></div>
+                        <div class="nft-price"><div class="price"><div class="price-label">Price</div><div class="price-value">1.55 ETH</div></div><button class="btn btn-primary" data-action="buy" data-id="quantum-particles-204">Buy Now</button></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Recommendations Section -->
+    <section class="section">
+        <div class="container">
+            <div class="ai-section">
+                <div class="ai-header"><div class="ai-icon"><i class="fas fa-robot"></i></div><h2 class="ai-title">AI-Powered Trading Insights</h2></div>
+                <p class="ai-subtitle">Our advanced neural networks analyze market data, trends, and user behavior to provide personalized recommendations and trading strategies.</p>
+                <div class="ai-features">
+                    <div class="ai-feature"><i class="fas fa-chart-line"></i><h3>Trend Prediction</h3><p>AI algorithms predict upcoming NFT trends and price movements with simulated high accuracy for demo purposes.</p></div>
+                    <div class="ai-feature"><i class="fas fa-gem"></i><h3>Hidden Gems</h3><p>Discover undervalued NFTs with high growth potential before they become popular.</p></div>
+                    <div class="ai-feature"><i class="fas fa-user-friends"></i><h3>Portfolio Optimization</h3><p>Get personalized suggestions to diversify and optimize your NFT portfolio.</p></div>
+                    <div class="ai-feature"><i class="fas fa-bolt"></i><h3>Instant Alerts</h3><p>Receive real-time notifications for price drops, bidding opportunities, and new listings (simulated).</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mint Section -->
+    <section class="section" id="mint-section">
+        <div class="container">
+            <div class="mint-section">
+                <div class="mint-header"><div class="mint-icon"><i class="fas fa-plus"></i></div><h2 class="mint-title">Mint Your NFT</h2></div>
+                <p class="ai-subtitle">Create and mint your unique digital artwork as an NFT on our platform with just a few clicks.</p>
+                <form class="mint-form" id="mint-form">
+                    <div class="form-group"><label for="nft-name">NFT Name</label><input type="text" id="nft-name" placeholder="Enter a unique name for your NFT" required></div>
+                    <div class="form-group"><label for="nft-price">Price (ETH)</label><input type="number" id="nft-price" placeholder="0.00" min="0" step="0.01" required></div>
+                    <div class="form-group full-width"><label for="nft-description">Description</label><textarea id="nft-description" placeholder="Describe your NFT artwork" required></textarea></div>
+                    <div class="form-group"><label for="nft-category">Category</label><select id="nft-category" required><option value="">Select a category</option><option value="art">Art</option><option value="photography">Photography</option><option value="virtual-worlds">Virtual Worlds</option><option value="trading-cards">Trading Cards</option><option value="collectibles">Collectibles</option></select></div>
+                    <div class="form-group"><label for="nft-royalties">Royalties (%)</label><input type="number" id="nft-royalties" placeholder="5" min="0" max="20" step="0.5" required></div>
+                    <div class="form-group full-width"><label>Upload NFT Image</label><div class="file-upload" id="file-upload"><i class="fas fa-cloud-upload-alt"></i><p>Drag & drop your image here or click to browse</p><input type="file" id="nft-image" accept="image/*" style="display:none"></div></div>
+                    <div class="form-group full-width"><div class="mint-preview"><div class="preview-image" id="preview-image"><i class="fas fa-image"></i></div><div class="preview-title" id="preview-title">Your NFT Preview</div><div class="preview-description" id="preview-description">Description will appear here</div></div></div>
+                    <div class="form-group full-width"><button type="submit" class="btn btn-primary" style="width:100%;padding:15px">Mint NFT</button></div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col"><div class="footer-logo"><i class="fas fa-brain"></i> NeuroNFT</div><p class="footer-about">The world's first AI-powered NFT trading platform, helping collectors and traders make smarter decisions in the digital art market.</p><div class="social-links"><a href="#" class="social-link"><i class="fab fa-twitter"></i></a><a href="#" class="social-link"><i class="fab fa-discord"></i></a><a href="#" class="social-link"><i class="fab fa-telegram"></i></a><a href="#" class="social-link"><i class="fab fa-instagram"></i></a></div></div>
+                <div class="footer-col"><h3 class="footer-heading">Marketplace</h3><ul class="footer-links"><li><a href="#">All NFTs</a></li><li><a href="#">Art</a></li><li><a href="#">Collectibles</a></li><li><a href="#">Photography</a></li><li><a href="#">Trading Cards</a></li></ul></div>
+                <div class="footer-col"><h3 class="footer-heading">Account</h3><ul class="footer-links"><li><a href="#">Profile</a></li><li><a href="#">My Collections</a></li><li><a href="#">Settings</a></li><li><a href="#">Help Center</a></li><li><a href="#">Contact Support</a></li></ul></div>
+                <div class="footer-col"><h3 class="footer-heading">Company</h3><ul class="footer-links"><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li><li><a href="#">Legal</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+            </div>
+            <div class="copyright">&copy; 2023 NeuroNFT. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <!-- Purchase / Bid Modal -->
+    <div class="modal" id="purchase-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">Complete Purchase</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body" id="purchase-body">
+                <p>You are about to <span id="action-verb">purchase</span> <strong id="modal-nft-name">Digital Monarch #117</strong> for <strong id="modal-nft-price">1.25 ETH</strong>.</p>
+                <div id="bid-input-container" style="margin-top:12px;display:none">
+                    <label for="bid-amount">Enter your bid (ETH)</label>
+                    <div class="input-inline"><input type="number" id="bid-amount" min="0" step="0.01" placeholder="0.00"><button class="btn btn-primary" id="apply-bid">Apply</button></div>
+                    <p class="small" style="color:var(--gray);margin-top:8px">Applying the bid will update the auction value in the UI (demo only).</p>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-outline" id="cancel-purchase">Cancel</button><button class="btn btn-primary" id="confirm-purchase">Confirm Purchase</button></div>
+        </div>
+    </div>
+
+    <!-- Wallet Modal -->
+    <div class="modal" id="wallet-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">Connect Wallet (Demo)</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <p>For this classroom demo we simulate connecting a wallet. Paste any Ethereum-like address below (or leave blank to auto-generate a demo address).</p>
+                <div class="input-inline"><input type="text" id="wallet-address-input" placeholder="0x1234..."/><button class="btn btn-primary" id="wallet-connect-confirm">Connect</button></div>
+                <p style="color:var(--gray);margin-top:10px">No keys are saved — this is purely visual for demonstration.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal (Registration page) -->
+    <div class="modal" id="signup-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">Create an Account</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body">
+                <form id="signup-form">
+                    <div style="display:grid;gap:10px">
+                        <input type="text" id="signup-name" placeholder="Full name" required style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--light)">
+                        <input type="email" id="signup-email" placeholder="Email" required style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--light)">
+                        <input type="password" id="signup-pass" placeholder="Password" required style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:transparent;color:var(--light)">
+                        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button type="button" class="btn btn-outline" id="cancel-signup">Cancel</button><button type="submit" class="btn btn-primary">Create Account</button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3 class="modal-title">Success!</h3><button class="close-modal">&times;</button></div>
+            <div class="modal-body"><p id="success-message">Action completed.</p></div>
+            <div class="modal-footer"><button class="btn btn-primary" id="close-success">OK</button></div>
+        </div>
+    </div>
+
+    <script>
+        // Elements
+        const connectWalletBtn = document.getElementById('connect-wallet');
+        const walletModal = document.getElementById('wallet-modal');
+        const walletConnectConfirm = document.getElementById('wallet-connect-confirm');
+        const walletAddressInput = document.getElementById('wallet-address-input');
+        const walletDisplay = document.getElementById('wallet-display');
+        const walletBalance = document.getElementById('wallet-balance');
+
+        const signupBtn = document.getElementById('signup-btn');
+        const signupModal = document.getElementById('signup-modal');
+        const signupForm = document.getElementById('signup-form');
+        const cancelSignupBtn = document.getElementById('cancel-signup');
+
+        const mintLink = document.getElementById('mint-link');
+        const mintSection = document.getElementById('mint-section');
+        const mintForm = document.getElementById('mint-form');
+        const fileUpload = document.getElementById('file-upload');
+        const nftImageInput = document.getElementById('nft-image');
+        const previewImage = document.getElementById('preview-image');
+        const previewTitle = document.getElementById('preview-title');
+        const previewDescription = document.getElementById('preview-description');
+        const nftNameInput = document.getElementById('nft-name');
+        const nftDescriptionInput = document.getElementById('nft-description');
+
+        const purchaseModal = document.getElementById('purchase-modal');
+        const successModal = document.getElementById('success-modal');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const cancelPurchaseBtn = document.getElementById('cancel-purchase');
+        const confirmPurchaseBtn = document.getElementById('confirm-purchase');
+        const closeSuccessBtn = document.getElementById('close-success');
+        const modalNftName = document.getElementById('modal-nft-name');
+        const modalNftPrice = document.getElementById('modal-nft-price');
+        const successMessage = document.getElementById('success-message');
+        const actionVerb = document.getElementById('action-verb');
+        const bidInputContainer = document.getElementById('bid-input-container');
+        const bidAmountInput = document.getElementById('bid-amount');
+        const applyBidBtn = document.getElementById('apply-bid');
+
+        // State
+        let currentNft = null;
+        let connectedAddress = null;
+
+        // Utility: truncate address
+        function truncateAddress(addr){
+            if(!addr) return '';
+            return addr.slice(0,6) + '...' + addr.slice(-4);
+        }
+
+        // Open wallet modal when clicking connect wallet
+        connectWalletBtn.addEventListener('click', () => {
+            walletModal.style.display = 'flex';
+            walletAddressInput.value = '';
+        });
+
+        // Confirm wallet connect (demo)
+        walletConnectConfirm.addEventListener('click', () => {
+            const val = walletAddressInput.value.trim();
+            if(val === ''){
+                // create a fake demo address
+                const rnd = Math.floor(Math.random()*1e8).toString(16);
+                connectedAddress = '0xDEMO' + rnd;
+            } else {
+                connectedAddress = val;
+            }
+            // Update UI
+            connectWalletBtn.textContent = 'Connected';
+            connectWalletBtn.classList.remove('btn-outline');
+            connectWalletBtn.classList.add('btn-primary');
+            walletBalance.textContent = '1.20 ETH';
+            walletDisplay.title = connectedAddress;
+            walletModal.style.display = 'none';
+            // show brief success
+            successMessage.textContent = `Wallet ${truncateAddress(connectedAddress)} connected (demo).`;
+            successModal.style.display = 'flex';
+        });
+
+        // Signup flow
+        signupBtn.addEventListener('click', () => { signupModal.style.display = 'flex'; });
+        cancelSignupBtn.addEventListener('click', () => { signupModal.style.display = 'none'; });
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            // Demo: just show success and close
+            signupModal.style.display = 'none';
+            successMessage.textContent = `Account created for ${name} (${email}) — demo only.`;
+            successModal.style.display = 'flex';
+            signupForm.reset();
+        });
+
+        // Close modal buttons
+        closeModalBtns.forEach(btn => btn.addEventListener('click', () => { btn.closest('.modal').style.display = 'none'; }));
+        closeSuccessBtn.addEventListener('click', () => { successModal.style.display = 'none'; });
+
+        // Scroll to mint section
+        mintLink.addEventListener('click', function(e){ e.preventDefault(); mintSection.scrollIntoView({behavior:'smooth'}); });
+
+        // File upload handling for mint preview
+        fileUpload.addEventListener('click', () => nftImageInput.click());
+        nftImageInput.addEventListener('change', function(){ if(this.files && this.files[0]){ const reader = new FileReader(); reader.onload = function(e){ previewImage.innerHTML = ''; const img = document.createElement('img'); img.src = e.target.result; img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; img.style.borderRadius='12px'; previewImage.appendChild(img); }; reader.readAsDataURL(this.files[0]); } });
+        nftNameInput.addEventListener('input', function(){ previewTitle.textContent = this.value || 'Your NFT Preview'; });
+        nftDescriptionInput.addEventListener('input', function(){ previewDescription.textContent = this.value || 'Description will appear here'; });
+
+        // Mint form submission (demo)
+        mintForm.addEventListener('submit', function(e){ e.preventDefault(); if(!nftImageInput.files[0]){ alert('Please upload an image for your NFT.'); return; }
+            const nftName = nftNameInput.value || 'Untitled';
+            successMessage.textContent = `Your NFT \"${nftName}\" has been successfully minted (demo).`;
+            successModal.style.display = 'flex';
+            mintForm.reset(); previewImage.innerHTML = '<i class="fas fa-image"></i>'; previewTitle.textContent='Your NFT Preview'; previewDescription.textContent='Description will appear here';
+        });
+
+        // Handle buy / bid buttons
+        function attachMarketplaceHandlers(){
+            document.querySelectorAll('[data-action="buy"], [data-action="bid"]').forEach(button=>{
+                button.removeEventListener('click', onNftAction);
+                button.addEventListener('click', onNftAction);
+            });
+        }
+
+        function onNftAction(e){
+            const btn = e.currentTarget;
+            const action = btn.getAttribute('data-action');
+            const nftId = btn.getAttribute('data-id');
+            const nftCard = btn.closest('.nft-card');
+            const nftName = nftCard.querySelector('.nft-title').textContent;
+            const nftPrice = nftCard.querySelector('.price-value').textContent;
+            currentNft = {id:nftId,name:nftName,price:nftPrice,card:nftCard,action:action};
+            modalNftName.textContent = nftName;
+            modalNftPrice.textContent = nftPrice;
+            if(action === 'bid'){
+                actionVerb.textContent = 'place a bid on';
+                bidInputContainer.style.display = 'block';
+                confirmPurchaseBtn.textContent = 'Place Bid';
+            } else {
+                actionVerb.textContent = 'purchase';
+                bidInputContainer.style.display = 'none';
+                confirmPurchaseBtn.textContent = 'Confirm Purchase';
+            }
+            purchaseModal.style.display = 'flex';
+        }
+
+        // Apply bid (updates the UI price value only)
+        applyBidBtn.addEventListener('click', ()=>{
+            const val = parseFloat(bidAmountInput.value);
+            if(isNaN(val) || val <= 0){ alert('Enter a valid bid amount.'); return; }
+            // Update modal price display immediately
+            modalNftPrice.textContent = val.toFixed(2) + ' ETH';
+        });
+
+        // Confirm purchase / bid
+        confirmPurchaseBtn.addEventListener('click', ()=>{
+            if(!currentNft) return;
+            if(currentNft.action === 'bid'){
+                const val = parseFloat(bidAmountInput.value);
+                if(isNaN(val) || val <= 0){ alert('Enter a valid bid before placing it.'); return; }
+                // Update the card's displayed auction/price value to the new bid (demo only)
+                const priceElem = currentNft.card.querySelector('.price-value');
+                priceElem.textContent = val.toFixed(2) + ' ETH';
+                successMessage.textContent = `You placed a bid of ${val.toFixed(2)} ETH on ${currentNft.name} (demo).`;
+            } else {
+                successMessage.textContent = `You purchased ${currentNft.name} for ${currentNft.price} (demo).`;
+            }
+            purchaseModal.style.display = 'none';
+            successModal.style.display = 'flex';
+            // reset bid input
+            bidAmountInput.value = '';
+        });
+
+        cancelPurchaseBtn.addEventListener('click', ()=>{ purchaseModal.style.display = 'none'; });
+
+        // Filter buttons (demo)
+        document.querySelectorAll('.filter-btn').forEach(btn=>{
+            btn.addEventListener('click', function(){ document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); this.classList.add('active'); alert(`Filtering by: ${this.textContent}`); });
+        });
+
+        // How it works
+        document.getElementById('how-it-works').addEventListener('click', ()=>{ alert('This would open a tutorial or guide explaining how the platform works.'); });
+
+        // Close modal on outside click
+        window.addEventListener('click', (e)=>{
+            [purchaseModal,walletModal,signupModal,successModal].forEach(m=>{ if(e.target === m) m.style.display = 'none'; });
+        });
+
+        // Attach handlers on load
+        attachMarketplaceHandlers();
+
+        // (Optional) demo: explore button scrolls to marketplace
+        document.getElementById('explore-btn').addEventListener('click', ()=>{ document.getElementById('marketplace-grid').scrollIntoView({behavior:'smooth'}); });
+    </script>
+</body>
+</html>
